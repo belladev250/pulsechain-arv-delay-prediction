@@ -5,3 +5,8 @@ frontend/dist
 __pycache__
 .git
 app/.secret
+docs
+data
+notebooks
+figures
+designs

@@ -1,0 +1,42 @@
+{
+ "source": "SCMS Delivery History, 7 East African countries, 2006-2015; late = delivered after the scheduled date",
+ "min_late_shipments_for_country_figures": 20,
+ "overall": {
+  "late_shipments": 286,
+  "mean_delay_days": 14.5,
+  "median_delay_days": 8.0,
+  "p75_delay_days": 19.0
+ },
+ "countries": {
+  "Burundi": {
+   "late_shipments": 38,
+   "mean_delay_days": 11.2,
+   "median_delay_days": 8.0,
+   "p75_delay_days": 8.8
+  },
+  "Rwanda": {
+   "late_shipments": 37,
+   "mean_delay_days": 16.4,
+   "median_delay_days": 10.0,
+   "p75_delay_days": 25.0
+  },
+  "South Sudan": {
+   "late_shipments": 21,
+   "mean_delay_days": 12.0,
+   "median_delay_days": 5.0,
+   "p75_delay_days": 15.0
+  },
+  "Tanzania": {
+   "late_shipments": 66,
+   "mean_delay_days": 20.8,
+   "median_delay_days": 18.0,
+   "p75_delay_days": 31.0
+  },
+  "Uganda": {
+   "late_shipments": 98,
+   "mean_delay_days": 11.9,
+   "median_delay_days": 9.0,
+   "p75_delay_days": 15.8
+  }
+ }
+}

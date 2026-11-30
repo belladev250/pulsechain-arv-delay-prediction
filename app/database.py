@@ -5,6 +5,7 @@ from config import DB_PATH
 
 
 def get_db():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -58,6 +59,21 @@ def init_db():
             approved INTEGER NOT NULL DEFAULT 0,
             is_demo INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS stock_levels (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            facility TEXT NOT NULL,
+            district TEXT NOT NULL,
+            country TEXT NOT NULL,
+            product_group TEXT NOT NULL,
+            stock_on_hand REAL NOT NULL,
+            monthly_consumption REAL NOT NULL,
+            next_delivery TEXT,
+            vendor TEXT,
+            updated_at TEXT NOT NULL,
+            is_demo INTEGER NOT NULL DEFAULT 0
         )
     """)
     # Older databases were created before consent was recorded: add the column if it is missing.

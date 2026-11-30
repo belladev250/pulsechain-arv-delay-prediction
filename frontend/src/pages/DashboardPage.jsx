@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
 import Card from "../components/Card.jsx";
 import Button from "../components/Button.jsx";
+import MapView from "../components/MapView.jsx";
 import {
   BandValidationChart, CountryChart, DelayReasonsChart, RiskDistributionChart, StatusChart, TimelineChart,
 } from "../components/Charts.jsx";
@@ -36,6 +37,7 @@ export default function DashboardPage({ user }) {
   const isAdmin = user.role === "admin";
   const [data, setData] = useState(null);
   const [charts, setCharts] = useState(null);
+  const [mapData, setMapData] = useState(null);
   const [error, setError] = useState("");
   const [live, setLive] = useState(true);
   const [updated, setUpdated] = useState(null);
@@ -45,9 +47,10 @@ export default function DashboardPage({ user }) {
 
   const load = useCallback(async () => {
     try {
-      const [summary, analytics] = await Promise.all([api("/dashboard"), api("/analytics")]);
+      const [summary, analytics, places] = await Promise.all([api("/dashboard"), api("/analytics"), api("/map")]);
       setData(summary);
       setCharts(analytics);
+      setMapData(places);
       setUpdated(new Date());
       setError("");
     } catch (err) {
@@ -130,18 +133,28 @@ export default function DashboardPage({ user }) {
       {(charts.demo_reports > 0 || charts.demo_delay_reasons > 0) && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>Demo data:</strong> {charts.demo_reports} of {charts.total_reports} shortage reports and{" "}
-          {charts.demo_delay_reasons} logged delay causes are simulated sample data, not real facility records. Shipment
-          predictions use real SCMS history.
+          {charts.demo_delay_reasons} logged delay causes, and the demo stock levels, are simulated sample data, not real
+          facility records. Shipment predictions use real SCMS history.
           {simulate && lastEvent && <span className="ml-2 text-amber-700">Latest: {lastEvent}</span>}
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Total reports" value={data.total_reports} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Stat label="Stock-outs forecast" value={data.stock.stockout_expected} hint={`${data.stock.at_risk} more at risk if late`} />
         <Stat label="Open shortages" value={data.open_shortages} hint="Awaiting restock" />
+        <Stat label="Total reports" value={data.total_reports} />
         <Stat label="Restocked" value={data.restocked} />
         <Stat label="Avg restock time" value={data.avg_restock_days === null ? "-" : `${data.avg_restock_days} d`} hint="Report to restock" />
       </div>
+
+      <Card title="Map: shipment risk by country and facility status">
+        <p className="mb-3 text-sm text-slate-500">
+          Countries are shaded by the average predicted delay risk of their shipments. Each dot is a facility, coloured
+          by its most urgent status: a forecast stock-out, an open shortage, or stock that is only safe if the next
+          delivery is on time. Click a dot for details. Facilities are placed at their district's centre.
+        </p>
+        {mapData ? <MapView data={mapData} /> : <p className="text-sm text-slate-500">Loading map...</p>}
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Shortage reports over time (14 days)"><TimelineChart data={charts.timeline} /></Card>
@@ -168,11 +181,11 @@ export default function DashboardPage({ user }) {
 
       <Card title="District bottlenecks">
         <p className="mb-4 text-sm text-slate-500">
-          Open shortages combined with the model's predicted delay risk for shipments to each country (average
+          Forecast stock-outs, open shortages and the model's predicted delay risk for shipments to each country (average
           predicted risk {data.overall_predicted_risk === null ? "n/a" : (data.overall_predicted_risk * 100).toFixed(1) + "%"}).
-          A district is flagged high when it has at least 2 open shortages and its country's predicted risk is at least 15% above average.
-          The shipment data records the destination country, not the district, so districts inherit their country's
-          shipment risk. Risk is computed on the held-out shipments.
+          A district is flagged high when a facility is forecast to run out before its next delivery, or when it has at
+          least 2 open shortages and its country's predicted risk is at least 15% above average. The shipment data
+          records the destination country, not the district, so districts inherit their country's shipment risk.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -182,6 +195,7 @@ export default function DashboardPage({ user }) {
                 <th className="py-2 pr-3">Country</th>
                 <th className="py-2 pr-3">Open</th>
                 <th className="py-2 pr-3">Restocked</th>
+                <th className="py-2 pr-3">Stock alerts</th>
                 <th className="py-2 pr-3">Predicted risk</th>
                 <th className="py-2 pr-3">High-risk shipments</th>
                 <th className="py-2 pr-3">Historical late rate</th>
@@ -195,6 +209,11 @@ export default function DashboardPage({ user }) {
                   <td className="py-2 pr-3">{d.country}</td>
                   <td className="py-2 pr-3">{d.open}</td>
                   <td className="py-2 pr-3">{d.restocked}</td>
+                  <td className="py-2 pr-3">
+                    {d.stockout_expected > 0 && <span className="mr-1 text-red-700">{d.stockout_expected} stock-out</span>}
+                    {d.stock_at_risk > 0 && <span className="text-amber-700">{d.stock_at_risk} at risk</span>}
+                    {!d.stockout_expected && !d.stock_at_risk && "-"}
+                  </td>
                   <td className="py-2 pr-3">{d.predicted_risk === null ? "-" : (d.predicted_risk * 100).toFixed(1) + "%"}</td>
                   <td className="py-2 pr-3">{d.high_risk_shipments} of {d.shipments_scored}</td>
                   <td className="py-2 pr-3">{(d.country_late_rate * 100).toFixed(1)}%</td>
@@ -207,7 +226,7 @@ export default function DashboardPage({ user }) {
               ))}
               {data.districts.length === 0 && (
                 <tr>
-                  <td colSpan="8" className="py-4 text-slate-500">
+                  <td colSpan="9" className="py-4 text-slate-500">
                     No reports yet. Use "Load demo data" or submit a shortage.
                   </td>
                 </tr>

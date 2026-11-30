@@ -10,12 +10,14 @@ import BatchPage from "./pages/BatchPage.jsx";
 import FeedbackPage from "./pages/FeedbackPage.jsx";
 import UsersPage from "./pages/UsersPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
+import StockPage from "./pages/StockPage.jsx";
 
 const ALL_TABS = [
   ["predict", "Predict risk"],
   ["batch", "Batch"],
   ["shipments", "Shipments"],
   ["report", "Report shortage"],
+  ["stock", "Stock forecast"],
   ["dashboard", "Dashboard"],
   ["model", "Model"],
   ["feedback", "Feedback"],
@@ -104,7 +106,7 @@ function Shell({ user, onLogout }) {
           <div className="flex items-center justify-between gap-3 py-3">
             <div className="min-w-0">
               <h1 className="text-xl font-bold text-brand-900">PulseChain</h1>
-              <p className="hidden text-xs text-slate-500 sm:block">HIV/ARV supply-chain early warning</p>
+              <p className="hidden text-xs text-slate-500 sm:block">HIV/ARV shipment risk and stock forecasting</p>
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden text-right text-xs leading-tight sm:block">
@@ -148,6 +150,7 @@ function Shell({ user, onLogout }) {
         {tab === "batch" && <BatchPage />}
         {tab === "shipments" && <ShipmentsPage options={options} />}
         {tab === "report" && <ReportPage options={options} user={user} />}
+        {tab === "stock" && <StockPage options={options} user={user} />}
         {tab === "dashboard" && <DashboardPage user={user} />}
         {tab === "model" && <ModelPage />}
         {tab === "feedback" && <FeedbackPage user={user} />}

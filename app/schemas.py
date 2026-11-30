@@ -63,3 +63,14 @@ class ReportIn(BaseModel):
     country: str
     product_group: str
     note: Optional[str] = ""
+
+
+class StockIn(BaseModel):
+    facility: str
+    district: str
+    country: str
+    product_group: str
+    stock_on_hand: float
+    monthly_consumption: float
+    next_delivery: Optional[str] = None  # YYYY-MM-DD, the scheduled arrival of the next shipment
+    vendor: Optional[str] = None

@@ -105,6 +105,27 @@ check("analytics charts data", status == 200 and len(an.get("timeline", [])) == 
 check("risk bands present", len(an.get("band_validation", [])) == 3)
 check("delay reasons in analytics", len(an.get("delay_reasons", [])) > 0, "run Load demo data first")
 
+# stock-depletion forecast and map
+stock_item = {"facility": "Smoke Test Clinic", "district": "Gasabo", "country": "Rwanda", "product_group": "ARV",
+              "stock_on_hand": 300, "monthly_consumption": 600, "vendor": "SCMS from RDC"}
+status, fc = call("POST", "/api/stock", stock_item)
+check("stock forecast created", status == 201 and fc.get("status") in ("stockout_expected", "at_risk", "ok")
+      and fc.get("days_of_stock") is not None, str(fc)[:200])
+status, bad_stock = call("POST", "/api/stock", {**stock_item, "monthly_consumption": 0})
+check("stock with zero monthly use rejected (422)", status == 422)
+status, bad_date = call("POST", "/api/stock", {**stock_item, "next_delivery": "not-a-date"})
+check("stock with invalid delivery date rejected (422)", status == 422)
+status, stock_list = call("GET", "/api/stock")
+check("stock list sorted most urgent first", status == 200 and len(stock_list) > 0 and [
+    {"stockout_expected": 0, "at_risk": 1, "ok": 2}[x["status"]] for x in stock_list] == sorted(
+    {"stockout_expected": 0, "at_risk": 1, "ok": 2}[x["status"]] for x in stock_list))
+status, map_data = call("GET", "/api/map")
+check("map data has countries and facilities", status == 200 and len(map_data.get("countries", {})) == 7
+      and len(map_data.get("facilities", [])) > 0, str(map_data)[:200])
+if fc.get("id"):
+    status, _ = call("DELETE", f"/api/stock/{fc['id']}")
+    check("delete stock record", status == 200)
+
 # role scoping (uses the demo accounts created on first start)
 status, gas = call("POST", "/api/auth/login", {"email": "gasabo@pulsechain.local", "password": "Demo#2026"})
 if status == 200:
@@ -123,6 +144,16 @@ if status == 200:
     check("user list blocked for district officer (403)", status == 403)
     status, an_g = call("GET", "/api/analytics", token=gtoken)
     check("analytics scoped to own country", status == 200 and [c["country"] for c in an_g["by_country"]] == ["Rwanda"])
+    status, placed = call("POST", "/api/stock", {**stock_item, "district": "Kampala", "country": "Uganda"}, token=gtoken)
+    check("district officer's stock is saved to own district", status == 201 and placed.get("district") == "Gasabo"
+          and placed.get("country") == "Rwanda", str(placed)[:150])
+    status, stock_g = call("GET", "/api/stock", token=gtoken)
+    check("district officer sees only own district's stock", status == 200 and all(
+        x["district"] == "Gasabo" for x in stock_g))
+    status, map_g = call("GET", "/api/map", token=gtoken)
+    check("map scoped to own country", status == 200 and list(map_g.get("countries", {})) == ["Rwanda"])
+    if placed.get("id"):
+        call("DELETE", f"/api/stock/{placed['id']}", token=gtoken)
 else:
     check("demo accounts available", False, "start with a fresh database to create the demo accounts")
 

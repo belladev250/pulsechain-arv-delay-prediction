@@ -89,6 +89,10 @@ export default function PredictPage({ options }) {
               <input type="number" className={inputClass} value={form.weight_kg} onChange={(e) => set("weight_kg")(e.target.value)} />
             </Field>
           </div>
+          <p className="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+            The final model uses delivery history only, so the vendor and destination country decide the score. The other
+            fields are recorded for retraining with richer data and do not change the result today.
+          </p>
           <Button disabled={loading}>{loading ? "Predicting..." : "Predict delay risk"}</Button>
           {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </form>

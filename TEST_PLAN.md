@@ -10,13 +10,14 @@ This document describes how PulseChain was tested and what was found. A summary 
 | Operating system | macOS 26.1 |
 | Python | 3.9.6 |
 | Browsers | Google Chrome 156.0.8078.73; Safari 26.1 |
-| Not tested | Windows, Linux, low-end hardware, mobile devices (phone-width window only) |
+| Also run on | Windows with Python 3.12 (author's Lenovo laptop); Linux with Python 3.13 (stock forecast, map and test suite, November 2026) |
+| Not tested | Low-end hardware, mobile devices (phone-width window only) |
 
 ## 2. Preparing a clean run
 
 ```bash
 rm -f app/pulsechain.db app/.secret
-python3 -m venv venv && source venv/bin/activate
+python3 -m venv venv && source venv/bin/activate   # Windows PowerShell: .\venv\Scripts\Activate.ps1
 pip install -r app/requirements.txt
 cd frontend && npm install && npm run build && cd ..
 cd app && uvicorn main:app --reload
@@ -28,8 +29,8 @@ On the first start the terminal prints "First start: created administrator admin
 
 | Strategy | Why chosen | Command | Result |
 |---|---|---|---|
-| Unit tests | Security and scoring logic must be correct in isolation | `python3 -m unittest discover -s tests -v` | 28 of 28 pass, under 1 second |
-| Integration (API) tests | Check layers work together, including errors and role limits | `python3 scripts/smoke_test.py` (backend running) | 35 of 35 pass |
+| Unit tests | Security and scoring logic must be correct in isolation | `python3 -m unittest discover -s tests -v` | 38 of 38 pass (including 10 stock-forecast tests), under 2 seconds |
+| Integration (API) tests | Check layers work together, including errors and role limits | `python3 scripts/smoke_test.py` (backend running) | 49 of 49 pass (including stock, map and their role limits) |
 | Performance and stress | Requirement: a prediction in under 2 seconds on a laptop | `python3 scripts/perf_test.py` (backend running) | Mean 6.8 ms per prediction; 200 requests from 20 parallel users, 257 requests per second, 0 errors |
 | Manual click-through by role | Confirm what each role sees in the interface | Section 4 below | Pass |
 | Browser compatibility | Same behaviour in more than one browser and at phone width | Section 5 below | Pass |
@@ -46,7 +47,20 @@ On the first start the terminal prints "First start: created administrator admin
 
 **Registration and approval:** create a district officer account. It is created as pending, sign-in is refused until a manager approves it in the Users tab, and afterwards only that district's data is visible.
 
-**Seven screens:** Predict, Shipments (Why? explanation, log a delay cause), Batch (upload CSV, download results), Report shortage (report, restock, search, delete), Dashboard, Model, Feedback.
+**Screens:** Predict, Shipments (Why? explanation, log a delay cause), Batch (upload CSV, download results), Report shortage (report, restock, search, delete), Stock forecast (save a stock level, see the forecast, delete), Dashboard (with map), Model, Feedback.
+
+**Stock forecast cases** (also covered by `tests/test_stock_forecast.py`):
+
+| Input | Expected status |
+|---|---|
+| 300 in stock, 600 a month, delivery in 20 days | Stock-out expected (stock lasts about 15 days) |
+| 2,000 in stock, 600 a month, delivery in 20 days | OK |
+| Stock lasts a few days past the scheduled date but less than the late-case arrival | At risk |
+| No delivery date, stock lasts 20 days | Stock-out expected |
+| No delivery date, stock lasts 45 days | At risk |
+| Gasabo officer lists stock or opens the map | Only Gasabo facilities and Rwanda appear |
+| Gasabo officer saves stock for Uganda | Saved under Gasabo, Rwanda (location forced by the server) |
+| Monthly use 0, negative stock, unknown supplier, date more than a year ahead | 422 with a message |
 
 ## 5. Browser and layout checks
 
@@ -65,6 +79,7 @@ On the first start the terminal prints "First start: created administrator admin
 | Non-admin calls demo tools or the user list | 403 | As expected |
 | Unknown country, product or delay reason; survey with 3 answers | 422 with a message | As expected |
 | Restock a report twice; delete a missing report | 400; 404 | As expected |
+| Delete a stock record outside your scope | 404 | As expected |
 | Model file missing | Labelled heuristic estimate, no crash | Works (unit-tested fallback) |
 
 ## 7. Defects found and fixed during testing
@@ -76,5 +91,5 @@ On the first start the terminal prints "First start: created administrator admin
 ## 8. Known gaps
 
 - SUS has no participants yet, so there is no usability score.
-- The Dockerfile is written but the image build was not verified.
-- Windows, Linux and low-end hardware were not tested.
+- The Docker image and Render Blueprint follow the documented build; the frontend and backend build steps inside it were verified separately.
+- Low-end hardware was not tested.

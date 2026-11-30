@@ -1,7 +1,63 @@
 {
-  "test_set": {"shipments": 464, "late": 82, "late_share": 0.177, "split": "Oldest 80% of shipments train the model, newest 20% (from 2014-01-31) test it"},
-  "models": [
-    {"name": "Logistic Regression (baseline)", "precision": 0.272, "recall": 0.841, "f1": 0.411, "f2": 0.593, "roc_auc": 0.653},
-    {"name": "LightGBM", "precision": 0.283, "recall": 0.817, "f1": 0.420, "f2": 0.593, "roc_auc": 0.687}
-  ]
+ "test_set": {
+  "shipments": 464,
+  "late": 82,
+  "late_share": 0.177,
+  "split": "Oldest 80% of shipments train the model, newest 20% (from 2014-01-31) test it"
+ },
+ "note": "Fallback copy of app/models/initial_metrics.csv, used only if that file is missing.",
+ "models": [
+  {
+   "name": "Rule: vendor recent late rate",
+   "precision": 0.256,
+   "recall": 0.817,
+   "f1": 0.39,
+   "f2": 0.568,
+   "roc_auc": 0.731,
+   "pr_auc": 0.356,
+   "flagged_share": 0.565,
+   "top20_precision": 0.355,
+   "top20_recall": 0.402,
+   "lift20": 2.01
+  },
+  {
+   "name": "Logistic Regression",
+   "precision": 0.177,
+   "recall": 1.0,
+   "f1": 0.3,
+   "f2": 0.518,
+   "roc_auc": 0.734,
+   "pr_auc": 0.402,
+   "flagged_share": 1.0,
+   "top20_precision": 0.409,
+   "top20_recall": 0.463,
+   "lift20": 2.31
+  },
+  {
+   "name": "LightGBM (default)",
+   "precision": 0.2,
+   "recall": 1.0,
+   "f1": 0.333,
+   "f2": 0.555,
+   "roc_auc": 0.781,
+   "pr_auc": 0.416,
+   "flagged_share": 0.886,
+   "top20_precision": 0.409,
+   "top20_recall": 0.463,
+   "lift20": 2.31
+  },
+  {
+   "name": "LightGBM (tuned)",
+   "precision": 0.199,
+   "recall": 1.0,
+   "f1": 0.331,
+   "f2": 0.553,
+   "roc_auc": 0.768,
+   "pr_auc": 0.344,
+   "flagged_share": 0.89,
+   "top20_precision": 0.344,
+   "top20_recall": 0.39,
+   "lift20": 1.95
+  }
+ ]
 }

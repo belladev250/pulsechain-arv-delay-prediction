@@ -1,0 +1,20 @@
+# Render Blueprint: deploys PulseChain as one Docker web service.
+# In Render: New + > Blueprint > connect this GitHub repository > Apply.
+services:
+  - type: web
+    name: pulsechain
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Signs sign-in tokens. Render generates a random value once.
+      - key: PULSECHAIN_SECRET
+        generateValue: true
+      # Administrator password. Render asks you to type it when you apply the Blueprint.
+      - key: PULSECHAIN_ADMIN_PASSWORD
+        sync: false
+      # Create the three demo accounts (district officer, country manager) so moderators can test role scoping.
+      - key: PULSECHAIN_DEMO_USERS
+        value: "1"

@@ -5,16 +5,16 @@ from fastapi.staticfiles import StaticFiles
 
 from config import DIST
 from database import init_db
-from routers import admin, auth_routes, dashboard, feedback, predictions, reports, shipments
+from routers import admin, auth_routes, dashboard, feedback, predictions, reports, shipments, stock
 from services.users import bootstrap_users
 
 app = FastAPI(title="PulseChain API", version="0.1.0",
-              description="Shipment delay-risk prediction and shortage reporting for HIV/ARV supply chains.")
+              description="Shipment delay-risk prediction, stock-depletion forecasting and shortage reporting for HIV/ARV supply chains.")
 
 init_db()
 bootstrap_users()
 
-for module in (auth_routes, predictions, shipments, reports, dashboard, feedback, admin):
+for module in (auth_routes, predictions, shipments, reports, stock, dashboard, feedback, admin):
     app.include_router(module.router)
 
 app.mount("/assets", StaticFiles(directory=DIST / "assets", check_dir=False), name="assets")
