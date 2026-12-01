@@ -5,7 +5,7 @@ Supervisor: **Elvira Immaculate Khwatenge**.
 
 PulseChain predicts how likely an HIV/ARV shipment is to arrive late, forecasts **when a facility will run out of stock** if its next delivery is late, and shows the result on a live dashboard with an interactive map. Health workers can report shortages and stock levels; each user sees only the data for their own country or district.
 
-This README is written so that a moderator can install and run the whole project from a fresh computer. If you only want to see it working, follow **Quick start** (about 10 minutes).
+This README is written so that a moderator can install and run the whole project from a fresh computer. If you only want to see it working, open the **live app** at https://pulsechain-x3es.onrender.com and sign in with an account from [section 6](#6-signing-in-and-a-5-minute-tour). To run it on your own computer, follow **Quick start** (about 10 minutes).
 
 ---
 
@@ -36,6 +36,7 @@ This README is written so that a moderator can install and run the whole project
 
 | Item | Link |
 |---|---|
+| **Live app** | **https://pulsechain-x3es.onrender.com** (free plan: the first visit after a quiet period can take about a minute to wake up) |
 | Source code | https://github.com/belladev250/pulsechain-arv-delay-prediction |
 | Video demo | https://youtu.be/dSEp1qXfAhk |
 | Technical report (PDF) | https://drive.google.com/file/d/17PQSpHnCUyUBLQaYxgWR-y9QbzcDY1tB/view?usp=sharing |
@@ -195,7 +196,7 @@ docker run -p 8000:8000 -v pulsechain-data:/data -e PULSECHAIN_DB=/data/pulsecha
 
 ## 8. Deploying online (Render)
 
-The repository contains a Render Blueprint, `render.yaml`, that deploys the Docker image as a web service.
+The app is deployed at **https://pulsechain-x3es.onrender.com** using the Render Blueprint in this repository, `render.yaml`, which deploys the Docker image as a web service. To deploy your own copy:
 
 1. Create a free account at https://render.com and connect your GitHub account.
 2. Choose **New > Blueprint**, select this repository and press **Apply**.
