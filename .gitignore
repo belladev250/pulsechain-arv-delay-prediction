@@ -6,5 +6,5 @@ __pycache__/
 *.db
 .DS_Store
 .ipynb_checkpoints/
-.env
 app/.secret
+config.bat
